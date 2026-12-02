@@ -136,6 +136,8 @@ export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, initialPrompt,
         )
       }
       width={720}
+      // Анкета строится из того, что человек написал в поле: Вебвизор её не записывает
+      wrapClassName="ym-hide-content"
       centered
       destroyOnHidden
       title="Черновик опроса"

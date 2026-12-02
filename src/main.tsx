@@ -3,7 +3,11 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { initAnalytics } from './lib/analytics';
+import { captureAttribution, decorateOutgoingLinks } from './lib/attribution';
 
+// Метки рекламы запоминаются до всего остального и едут в сервис вместе со ссылками
+captureAttribution();
+decorateOutgoingLinks();
 initAnalytics();
 
 const rootEl = document.getElementById('root') as HTMLElement;

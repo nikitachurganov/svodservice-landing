@@ -11,7 +11,8 @@ export const Hero: React.FC = () => {
   const handleCreate = () => {
     const text = prompt.trim();
     if (!text) return;
-    reachGoal(GOALS.demoSubmit);
+    // Сразу за отправкой формы открывается окно и стартует генерация анкеты: это и есть запуск
+    reachGoal(GOALS.demoStart);
     setSubmittedPrompt(text);
     setIsModalOpen(true);
   };

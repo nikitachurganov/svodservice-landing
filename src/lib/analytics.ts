@@ -23,7 +23,8 @@ export const GOALS = {
   register: 'register_click',
   telegram: 'telegram_click',
   email: 'email_click',
-  demoSubmit: 'demo_submit',
+  // Запуск генерации анкеты в демо на лендинге (раньше назывался demo_submit)
+  demoStart: 'demo_start',
   demoGenerated: 'demo_generated',
   demoError: 'demo_error',
   demoContinue: 'demo_continue',

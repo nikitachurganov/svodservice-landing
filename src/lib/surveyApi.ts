@@ -3,6 +3,8 @@
  * и генерации анкет в интерактивном демо-блоке лендинга.
  */
 
+import { withAttribution } from './attribution';
+
 export type QuestionType =
   | 'single_choice'
   | 'multiple_choice'
@@ -64,9 +66,12 @@ export function getOrCreateClientSessionId(): string {
 // Куда ведёт «Продолжить в сервисе». Черновик с сервера сервис после входа или регистрации
 // сразу превращает в опрос; шаблонная анкета (бэкенд был недоступен) там не хранится.
 export function getContinueUrl(draft: SurveyDraft): string {
-  return draft.from_service
-    ? `${SERVICE_URL}/demo/${encodeURIComponent(draft.draft_id)}`
-    : `${SERVICE_URL}/auth?mode=register`;
+  // Переход идёт через window.location, а не по ссылке, поэтому метки рекламы добавляются здесь
+  return withAttribution(
+    draft.from_service
+      ? `${SERVICE_URL}/demo/${encodeURIComponent(draft.draft_id)}`
+      : `${SERVICE_URL}/auth?mode=register`,
+  );
 }
 
 /**

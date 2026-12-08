@@ -7,6 +7,7 @@ import { StyleProvider, createCache, extractStyle } from '@ant-design/cssinjs';
 import App from './App';
 
 export { FAQ_ITEMS } from './components/FaqSection';
+export { PLANS_SNAPSHOT, planCards } from './lib/plans';
 
 export function render(): { html: string; styles: string } {
   const cache = createCache();

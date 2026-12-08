@@ -815,7 +815,8 @@ input:focus-visible,
 .price-table {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* Число карточек задаёт Pricing.tsx: их столько, сколько тарифов в каталоге сервиса */
+  grid-template-columns: repeat(var(--price-cols, 3), 1fr);
   border-top: 1px solid var(--app-grid-line);
   border-bottom: 1px solid var(--app-grid-line);
 }
@@ -1185,4 +1186,23 @@ input:focus-visible,
   .app-header-brand__name {
     display: none;
   }
+}
+
+@media (max-width: 1100px) and (min-width: 769px) {
+  .price-table--many {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .price-table--many .price-col {
+    border-bottom: 1px solid var(--app-grid-line);
+  }
+  .price-table--many .price-col:nth-child(2n) {
+    border-right: 0;
+  }
+}
+
+.price-col__note {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  opacity: 0.65;
 }

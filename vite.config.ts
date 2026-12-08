@@ -15,6 +15,11 @@ export default defineConfig({
         target: 'https://surveys.svodservice.ru',
         changeOrigin: true,
       },
+      // Прайс тарифов (src/lib/plans.ts)
+      '/api/billing/plans': {
+        target: 'https://surveys.svodservice.ru',
+        changeOrigin: true,
+      },
     },
   },
 });

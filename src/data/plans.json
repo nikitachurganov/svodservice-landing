@@ -1,0 +1,116 @@
+{
+  "plans": [
+    {
+      "code": "start",
+      "title": "Старт",
+      "price_month_kopecks": 0,
+      "price_year_kopecks": 0,
+      "limits": {
+        "max_active_surveys": 1000000000,
+        "max_projects": 1000000000,
+        "max_questions": 1000000000,
+        "responses_per_period": 1000000000,
+        "max_analyzed_responses": 1000000000,
+        "ai_tokens_per_period": 150000
+      },
+      "features": []
+    },
+    {
+      "code": "researcher",
+      "title": "Исследователь",
+      "price_month_kopecks": 69000,
+      "price_year_kopecks": 621000,
+      "limits": {
+        "max_active_surveys": 1000000000,
+        "max_projects": 1000000000,
+        "max_questions": 1000000000,
+        "responses_per_period": 1000000000,
+        "max_analyzed_responses": 1000000000,
+        "ai_tokens_per_period": 6000000
+      },
+      "features": [
+        "all_methodologies",
+        "crosstabs",
+        "csv_export",
+        "quality_filter"
+      ]
+    }
+  ],
+  "payments_enabled": false,
+  "pack": {
+    "code": "pack",
+    "title": "Исследование",
+    "price_month_kopecks": 0,
+    "price_year_kopecks": 0,
+    "limits": {
+      "max_active_surveys": 1000000000,
+      "max_projects": 1000000000,
+      "max_questions": 1000000000,
+      "responses_per_period": 1000000000,
+      "max_analyzed_responses": 1000000000,
+      "ai_tokens_per_period": 2000000
+    },
+    "features": [
+      "all_methodologies",
+      "csv_export"
+    ]
+  },
+  "pack_price_kopecks": 25000,
+  "pack_days": 60,
+  "seat_pricing_enabled": false,
+  "max_seats": 10,
+  "addon_price_kopecks": 30000,
+  "addon_tokens": 1000000,
+  "addon_days": 90,
+  "team_billing_enabled": true,
+  "team_offers": [
+    {
+      "kind": "plus",
+      "title": "Plus",
+      "price_kopecks": 49900,
+      "tokens": 2000000,
+      "seats": 3,
+      "days": 30,
+      "available": true,
+      "features": [
+        "all_methodologies",
+        "crosstabs",
+        "csv_export",
+        "quality_filter"
+      ]
+    },
+    {
+      "kind": "pro",
+      "title": "Pro",
+      "price_kopecks": 139900,
+      "tokens": 6000000,
+      "seats": 10,
+      "days": 30,
+      "available": true,
+      "features": [
+        "all_methodologies",
+        "crosstabs",
+        "csv_export",
+        "quality_filter"
+      ]
+    },
+    {
+      "kind": "pack",
+      "title": "Разовый пакет",
+      "price_kopecks": 9900,
+      "tokens": 500000,
+      "seats": 0,
+      "days": null,
+      "available": true,
+      "features": [
+        "all_methodologies",
+        "csv_export"
+      ]
+    }
+  ],
+  "team_free_tokens": 150000,
+  "team_strong_models": [
+    "z-ai/glm-5.3",
+    "openai/gpt-5.4-mini"
+  ]
+}

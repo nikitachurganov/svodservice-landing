@@ -208,7 +208,13 @@ export async function fetchPlans(signal?: AbortSignal): Promise<PlansResponse | 
     const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/billing/plans`, { signal });
     if (!response.ok) return null;
     const data = (await response.json()) as PlansResponse;
-    return Array.isArray(data.plans) && data.pack ? data : null;
+    if (!Array.isArray(data.plans) || !data.pack) return null;
+    // Сервис до версии с составом предложений: состав берётся из снимка, цены — из ответа
+    data.team_offers = data.team_offers?.map((offer) => ({
+      ...offer,
+      features: offer.features ?? PLANS_SNAPSHOT.team_offers?.find((known) => known.kind === offer.kind)?.features,
+    }));
+    return data;
   } catch {
     return null;
   }

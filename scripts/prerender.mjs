@@ -13,7 +13,7 @@ const ssrDir = path.join(root, 'dist-ssr');
 const SITE = 'https://svodservice.ru/';
 const APP = 'https://surveys.svodservice.ru/';
 
-const { render, FAQ_ITEMS } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { render, FAQ_ITEMS, PLANS_SNAPSHOT, planCards } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 const { html, styles } = render();
 
 const offer = (name, price, description) => ({
@@ -55,11 +55,10 @@ const jsonLd = {
       description:
         'Конструктор опросов с ИИ: анкета по научной методике (CustDev, NPS, SUS, шкала Лайкерта) за 10 секунд, ИИ-анализ ответов с цитатами, без лимита на количество ответов.',
       publisher: { '@id': SITE + '#organization' },
-      offers: [
-        offer('Старт', '0', 'Безлимит опросов и ответов, 150 тыс. токенов ИИ-аналитика'),
-        offer('Исследование', '250', 'Разовый доступ: 2 млн токенов ИИ, все научные методики'),
-        offer('Исследователь', '600', 'Подписка на месяц: 6 млн токенов ИИ ежемесячно'),
-      ],
+      // Те же карточки, что в разделе «Тарифы»: снимок каталога сервиса (src/lib/plans.ts)
+      offers: planCards(PLANS_SNAPSHOT).map((card) =>
+        offer(card.name, String(card.priceRub), `${card.priceNote}: ${card.items.join(', ')}`),
+      ),
     },
     {
       '@type': 'FAQPage',

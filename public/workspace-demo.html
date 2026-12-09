@@ -36,13 +36,14 @@
   .embed body { background: transparent; }
   svg { flex: none; }
 
-  .stage { position: relative; width: 1200px; height: 760px; transform-origin: 0 0; transition: opacity .6s ease; }
+  /* Под окном оставлено место, чтобы его тень и свечение целиком помещались в iframe */
+  .stage { position: relative; width: 1200px; height: 790px; transform-origin: 0 0; transition: opacity .6s ease; }
   .stage.fade { opacity: 0; }
   .stage.instant * { transition: none !important; animation: none !important; }
   .stage::before {
     content: '';
     position: absolute;
-    inset: 35% 6% 0;
+    inset: 35% 6% 40px;
     border-radius: 50%;
     background: radial-gradient(closest-side at 25% 50%, rgba(251, 166, 116, .3), transparent), radial-gradient(closest-side at 78% 60%, rgba(253, 106, 18, .16), transparent);
     filter: blur(40px);
@@ -52,13 +53,13 @@
   /* ---------- Окно браузера ---------- */
   .win {
     position: absolute;
-    inset: 14px 18px 26px;
+    inset: 14px 18px 56px;
     display: flex;
     flex-direction: column;
     border-radius: 12px;
     background: var(--bg);
     border: 1px solid #dfe3e8;
-    box-shadow: 0 30px 60px -28px rgba(16, 24, 40, .3), 0 2px 6px rgba(16, 24, 40, .05);
+    box-shadow: 0 28px 44px -28px rgba(16, 24, 40, .32), 0 2px 6px rgba(16, 24, 40, .05);
     overflow: hidden;
   }
   .bar { flex: none; height: 36px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #eef0f3; border-bottom: 1px solid var(--split); }
@@ -218,8 +219,9 @@
   /* ---------- Панель «Спросить ИИ» (Drawer) ---------- */
   .mask { position: absolute; inset: 0; z-index: 10; background: rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
   .mask.on { opacity: 1; visibility: visible; transition: opacity .3s; }
-  .drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 11; width: 460px; display: flex; flex-direction: column; background: #fff; box-shadow: -6px 0 16px rgba(0, 0, 0, .08), -3px 0 6px -4px rgba(0, 0, 0, .12), -9px 0 28px 8px rgba(0, 0, 0, .05); transform: translateX(100%); transition: transform .3s cubic-bezier(.23, 1, .32, 1); }
-  .drawer.on { transform: none; }
+  /* Закрытая панель стоит за правым краем окна — прячем её, иначе её тень ложится на окно */
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 11; width: 460px; display: flex; flex-direction: column; background: #fff; box-shadow: -6px 0 16px rgba(0, 0, 0, .08), -3px 0 6px -4px rgba(0, 0, 0, .12), -9px 0 28px 8px rgba(0, 0, 0, .05); visibility: hidden; transform: translateX(100%); transition: transform .3s cubic-bezier(.23, 1, .32, 1), visibility 0s .3s; }
+  .drawer.on { visibility: visible; transform: none; transition: transform .3s cubic-bezier(.23, 1, .32, 1); }
   .dr-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--split); font-size: 16px; font-weight: 600; }
   .dr-head svg.x { color: var(--text-2); }
   .dr-head .t { display: flex; align-items: center; gap: 8px; }
@@ -245,6 +247,59 @@
   .textarea { flex: 1; min-height: 32px; padding: 4px 11px; border-radius: 6px; border: 1px solid var(--border); color: #9aa1aa; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dr-foot .btn { opacity: .5; }
 
+  /* ---------- Создание опроса с ИИ ---------- */
+  .create { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) 0; background: var(--bg); transition: grid-template-columns .5s cubic-bezier(.2, .8, .2, 1), opacity .45s ease, visibility 0s; }
+  .create.drafted { grid-template-columns: minmax(0, 1fr) 440px; }
+  .create.off { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+  .cr-chat { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 28px 48px 28px; }
+  .cr-log { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .cr-log.chat { justify-content: flex-start; }
+  .cr-log .bubble { font-size: 14px; }
+  .cr-log .msg:not(.user) { max-width: 88%; }
+  .cr-log .msg:not(.user) .bubble { background: #fff; border: 1px solid var(--split); }
+  .cr-hello { text-align: center; }
+  .cr-hello h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.3; font-weight: 600; }
+  .cr-hello p { margin: 0 0 24px; color: var(--text-2); }
+  .cr-prompts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; text-align: left; }
+  .cr-prompts span { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--split); background: #fff; }
+  .cr-prompts strong { font-weight: 500; font-size: 13px; }
+  .cr-prompts small { font-size: 12px; color: var(--text-2); }
+  .cr-input { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 8px 8px 20px; border-radius: 26px; border: 1px solid var(--border); background: #fff; box-shadow: 0 8px 24px -14px rgba(16, 24, 40, .3); transition: border-color .2s; }
+  .cr-input.focus { border-color: var(--primary); }
+  .cr-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cr-text:empty::before { content: 'Опишите, какой опрос хотите провести'; color: #9aa1aa; }
+  .cr-text.typing::after { content: ''; display: inline-block; width: 1px; height: 17px; margin-left: 1px; vertical-align: -3px; background: var(--text); animation: blink 1s steps(1) infinite; }
+  .cr-text.typing:empty::before { content: none; }
+  .send { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; opacity: .4; transition: opacity .2s, transform .15s; }
+  .send.ready { opacity: 1; }
+  .send.press { transform: scale(.9); }
+  .cr-panel { min-width: 0; overflow: hidden; background: #fff; border-left: 1px solid var(--split); }
+  .cr-panel > div { width: 440px; height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 24px; visibility: hidden; }
+  .cr-panel.on > div { visibility: visible; animation: rise .4s ease both; }
+  .cr-head > span { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--text-2); }
+  .cr-head h3 { margin: 2px 0 4px; font-size: 18px; font-weight: 600; }
+  .cr-head p { margin: 0; font-size: 13px; color: var(--text-2); }
+  .cr-methods { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+  .cr-qs { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: q; }
+  .cr-qs li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: var(--bg); font-size: 13px; counter-increment: q; animation: rise .3s ease both; }
+  .cr-qs li::before { content: counter(q); width: 14px; flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .cr-qs li span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cr-qs li em { flex: none; padding: 0 6px; border-radius: 4px; border: 1px solid var(--split); background: #fff; font-size: 11px; font-style: normal; line-height: 18px; color: var(--text-2); }
+  .btn.lg { height: 40px; font-size: 15px; border-radius: 8px; }
+  .btn.primary .spin { border-color: rgba(255, 255, 255, .35); border-top-color: #fff; }
+  .tag.grey { color: var(--text); background: #fafafa; border-color: #d9d9d9; }
+
+  /* ---------- Окно «Поделиться опросом» (Modal) ---------- */
+  .modal { position: absolute; left: 50%; top: 110px; z-index: 12; width: 520px; padding: 20px 24px; border-radius: 8px; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .08), 0 3px 6px -4px rgba(0, 0, 0, .12), 0 9px 28px 8px rgba(0, 0, 0, .05); opacity: 0; visibility: hidden; transform: translateX(-50%) scale(.9); transition: transform .25s cubic-bezier(.08, .82, .17, 1), opacity .2s, visibility 0s .25s; }
+  .modal.on { opacity: 1; visibility: visible; transform: translateX(-50%); transition: transform .3s cubic-bezier(.08, .82, .17, 1), opacity .2s; }
+  .md-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+  .md-head .icon-btn { width: 24px; height: 24px; color: var(--text-2); transition: background .2s; }
+  .md-head .icon-btn.hover { background: rgba(0, 0, 0, .06); }
+  .modal p { margin: 0 0 12px; }
+  .md-link { display: flex; gap: 8px; }
+  .input { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; padding: 0 11px; border-radius: 6px; border: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+  .md-status { min-height: 22px; margin: 8px 0 12px; font-size: 13px; color: #389e0d; }
+
   /* ---------- Курсор ---------- */
   .cursor { position: absolute; left: 0; top: 0; z-index: 30; width: 22px; height: 22px; overflow: visible; opacity: 0; transform: translate(var(--x, 1100px), var(--y, 700px)); transition: transform .85s cubic-bezier(.45, .05, .25, 1), opacity .3s; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
   .cursor.on { opacity: 1; }
@@ -252,8 +307,8 @@
   .cursor.click circle { animation: ripple .45s ease-out; }
 
   /* ---------- Мобильная раскладка сервиса ---------- */
-  .compact .stage { width: 390px; height: 844px; }
-  .compact .win { inset: 10px 10px 18px; }
+  .compact .stage { width: 390px; height: 874px; }
+  .compact .win { inset: 10px 10px 48px; box-shadow: 0 20px 30px -21px rgba(16, 24, 40, .32), 0 2px 6px rgba(16, 24, 40, .05); }
   .compact .url { flex-basis: 260px; }
   .compact .brand { padding: 4px; }
   .compact .brand a { padding: 0 8px; }
@@ -282,7 +337,23 @@
   .compact .btn.sm { font-size: 13px; }
   .compact .metric { width: 100%; }
   .compact .drawer { width: 100%; }
+  .compact .create, .compact .create.drafted { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 0; }
+  .compact .create.drafted { grid-template-rows: auto minmax(0, 1fr); }
+  .compact .cr-chat { padding: 16px 12px; gap: 12px; }
+  .compact .drafted .cr-input { display: none; }
+  .compact .cr-hello h2 { font-size: 22px; }
+  .compact .cr-hello p { margin-bottom: 16px; }
+  .compact .cr-prompts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compact .cr-log .bubble { font-size: 13px; }
+  .compact .cr-input { padding-left: 16px; }
+  .compact .cr-panel { border-left: 0; border-top: 1px solid var(--split); }
+  .compact .cr-panel > div { width: auto; padding: 14px 12px; gap: 10px; }
+  .compact .cr-head p { display: none; }
+  .compact .modal { width: calc(100% - 24px); top: 90px; padding: 16px; }
+  .compact .md-link { flex-wrap: wrap; }
+  .compact .md-link .input { flex-basis: 100%; }
 
+  @keyframes blink { 50% { opacity: 0; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes ripple { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
@@ -290,18 +361,18 @@
 </style>
 </head>
 <body>
-<div class="stage" id="stage" role="img" aria-label="Анимация интерфейса СВОД Опросы: на странице опроса приходят ответы, в таблице виден ответ с замечаниями, ИИ формирует резюме и отвечает на вопрос о критике с цитатами">
+<div class="stage" id="stage" role="img" aria-label="Анимация интерфейса СВОД Опросы: ИИ по запросу подбирает методики и составляет опрос, опрос публикуется по ссылке, приходят ответы, в таблице виден ответ с замечаниями, ИИ формирует резюме и отвечает на вопрос о критике с цитатами">
   <div class="win" aria-hidden="true">
     <div class="bar">
       <div class="dots"><i></i><i></i><i></i></div>
-      <div class="url"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>surveys.svodservice.ru/surveys</div>
+      <div class="url"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="url">surveys.svodservice.ru/surveys</span></div>
     </div>
 
     <div class="app">
       <header class="hdr">
         <div class="brand"><a><img src="demo/svod-logo.svg" alt=""><span>Опросы</span></a></div>
         <div class="hdr-main">
-          <div class="crumbs">Опросы <span>/</span> Продукт <span>/</span> <b>Отзывы о сервисе</b></div>
+          <div class="crumbs">Опросы <span>/</span> Продукт <span>/</span> <b id="crumb">Отзывы о сервисе</b></div>
           <span class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
         </div>
         <div class="profile"><span class="ava">А</span><div><span>Анна Смирнова</span><small>anna@company.ru</small></div></div>
@@ -312,9 +383,9 @@
           <div class="wrap">
             <div class="ph-row">
               <span class="btn sq ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>
-              <div class="ph-title"><h1>Отзывы о сервисе</h1><span class="tag green">Открыт</span></div>
+              <div class="ph-title"><h1>Отзывы о сервисе</h1><span class="tag green" id="status">Открыт</span></div>
               <div class="ph-actions">
-                <span class="btn primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</span>
+                <span class="btn primary" id="shareBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</span>
                 <span class="btn" id="askBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Спросить ИИ</span>
                 <span class="btn sq"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
               </div>
@@ -336,11 +407,11 @@
           <section class="panel on" id="p-overview">
             <div class="stats">
               <div class="card stat"><span>Всего отправок</span><b id="sTotal">143</b></div>
-              <div class="card stat"><span>Полнота ответов <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01" stroke-linecap="round"/></svg></span><b>94<small>%</small></b></div>
-              <div class="card stat"><span>Среднее время</span><b>3 мин 42 с</b></div>
+              <div class="card stat"><span>Полнота ответов <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01" stroke-linecap="round"/></svg></span><b id="sFull">94<small>%</small></b></div>
+              <div class="card stat"><span>Среднее время</span><b id="sAvg">3 мин 42 с</b></div>
               <div class="card stat"><span>Последний ответ</span><b id="sLast">03.11.2026, 14:27</b></div>
-              <div class="card stat"><span>Первый ответ</span><b>21.10.2026, 09:14</b></div>
-              <div class="card stat"><span>Вопросов в форме</span><b>12</b></div>
+              <div class="card stat"><span>Первый ответ</span><b id="sFirst">21.10.2026, 09:14</b></div>
+              <div class="card stat"><span>Вопросов в форме</span><b>8</b></div>
             </div>
             <div class="card chart-card">
               <div class="card-head">Динамика ответов</div>
@@ -394,7 +465,30 @@
         </div>
       </div>
 
+      <!-- Создание опроса с ИИ: запрос → методики → черновик -->
+      <section class="create" id="create">
+        <div class="cr-chat">
+          <div class="cr-log" id="crLog"></div>
+          <div class="cr-input" id="crInput">
+            <span class="cr-text" id="crText"></span>
+            <span class="send" id="crSend"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+          </div>
+        </div>
+        <div class="cr-panel" id="crPanel">
+          <div>
+            <div class="cr-head"><span>ЧЕРНОВИК ОПРОСА</span><h3>Отзывы о сервисе</h3><p>Проверьте вопросы или попросите ИИ их изменить.</p></div>
+            <div class="cr-methods">Методики: <span class="tag blue">NPS</span><span class="tag blue">CSAT</span><span class="tag blue">Открытые вопросы</span></div>
+            <ol class="cr-qs" id="crQs"></ol>
+            <span class="btn primary lg" id="crSave">Создать опрос</span>
+          </div>
+        </div>
+      </section>
+
       <div class="mask" id="mask"></div>
+      <div class="modal" id="modal">
+        <div class="md-head">Поделиться опросом<span class="icon-btn" id="mdClose"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+        <div id="mdBody"></div>
+      </div>
       <aside class="drawer" id="drawer">
         <div class="dr-head">
           <svg class="x" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -457,7 +551,28 @@
     ['Больше всего хвалят шаблоны по ГОСТ и скорость построения отчётов.', ['Что вам понравилось?']],
   ];
 
+  // Создание: запрос как в подсказке на лендинге, ИИ подбирает методики и составляет вопросы
+  const PROMPT = 'Почему клиенты уходят к конкурентам';
+  const PROMPTS = [['Качество доставки', 'NPS + CSAT'], ['Вовлечённость команды', 'eNPS'], ['Ценность тарифа', 'NPS + CSAT'], ['Работа поддержки', 'CSAT']];
+  const CREATE_REPLY = 'Подобрал методики: NPS — для лояльности, CSAT — для удовлетворённости, открытые вопросы — чтобы узнать причины ухода. Черновик готов: 8 вопросов.';
+  const QUESTIONS = [
+    ['Насколько вероятно, что вы порекомендуете нас коллегам?', 'NPS'],
+    ['Насколько вы довольны скоростью работы сервиса?', 'CSAT'],
+    ['Что вам понравилось?', 'Открытый'],
+    ['Что вам не понравилось?', 'Открытый'],
+    ['Рассматривали ли вы переход к другому сервису?', 'Выбор'],
+    ['Что могло бы удержать вас от перехода?', 'Открытый'],
+    ['Какой у вас тариф?', 'Выбор'],
+    ['Как давно вы пользуетесь сервисом?', 'Выбор'],
+  ];
+  const LINK = 'surveys.svodservice.ru/s/k7Qm2xR9';
+  // Время последнего ответа по дням сбора — последний совпадает с №143
+  const TIMES = ['18:40', '17:55', '19:12', '16:30', '20:05', '18:22', '17:48', '19:30', '18:10', '16:54', '15:42', '19:05', '21:16', '14:27'];
+
   const ICON = {
+    copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
+    check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+    ext: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     robot: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1M9.5 17h5"/><circle cx="12" cy="3" r="1"/></svg>',
     reload: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
     chev: '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
@@ -473,7 +588,7 @@
     compact = want;
     document.documentElement.classList.toggle('compact', compact);
     const W = compact ? 390 : 1200;
-    const H = compact ? 844 : 760;
+    const H = compact ? 874 : 790;
     scale = innerWidth / W;
     stage.style.transform = `scale(${scale})`;
     const height = Math.round(H * scale);
@@ -488,14 +603,47 @@
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 
   // ---------- Отрисовка ----------
-  function drawChart() {
+  function drawChart(counts) {
     $('chart').innerHTML = [0, 4, 8, 12, 16].map((v) => `<div class="grid-line" style="bottom:calc(22px + (100% - 22px) * ${v / MAX})"><span>${v}</span></div>`).join('') +
-      '<div class="cols">' + COUNTS.map((c, i) => `<div class="col"><b>${c}</b><i style="--h:calc((100% - 18px) * ${c / MAX})"></i><em>${DAYS[i]}</em></div>`).join('') + '</div>';
+      '<div class="cols">' + counts.map((c, i) => `<div class="col"><b>${c || ''}</b><i style="--h:calc((100% - 18px) * ${c / MAX})"></i><em>${DAYS[i]}</em></div>`).join('') + '</div>';
   }
-  function setToday(count) {
-    const col = $('chart').querySelector('.col:last-child');
-    col.querySelector('b').textContent = count;
+  function setCol(i, count) {
+    const col = $('chart').querySelectorAll('.col')[i];
+    col.querySelector('b').textContent = count || '';
     col.querySelector('i').style.setProperty('--h', `calc((100% - 18px) * ${count / MAX})`);
+  }
+  const setToday = (count) => setCol(COUNTS.length - 1, count);
+  function fillStats(on) {
+    $('sFull').innerHTML = on ? '94<small>%</small>' : '—';
+    $('sAvg').textContent = on ? '3 мин 42 с' : '—';
+    $('sFirst').textContent = on ? '21.10.2026, 09:14' : '—';
+    $('sLast').textContent = on ? '03.11.2026, 14:27' : '—';
+  }
+  function setStatus(open) {
+    const s = $('status');
+    s.className = open ? 'tag green' : 'tag grey';
+    s.textContent = open ? 'Открыт' : 'Черновик';
+  }
+  function renderHello() {
+    const log = $('crLog');
+    log.classList.remove('chat');
+    log.innerHTML = `<div class="cr-hello"><h2>Какой опрос создадим?</h2><p>Опишите задачу — ИИ подберёт методики и составит вопросы</p>
+      <div class="cr-prompts">${PROMPTS.map(([t, d]) => `<span><strong>${t}</strong><small>${d}</small></span>`).join('')}</div></div>`;
+  }
+  function renderModal(open) {
+    $('mdBody').innerHTML = open
+      ? `<p>Отправьте эту ссылку респондентам — регистрация не нужна.</p>
+        <div class="md-link"><span class="input">${LINK}</span><span class="btn primary" id="mdCopy">${ICON.copy}Скопировать ссылку</span></div>
+        <div class="md-status" id="mdStatus"></div>
+        <span class="btn">${ICON.ext}Открыть как респондент</span>`
+      : `<p>Чтобы поделиться опросом, его нужно опубликовать. После публикации здесь появится ссылка для респондентов.</p>
+        <span class="btn primary" id="mdPublish">Опубликовать опрос</span>`;
+  }
+  // Экран создания открыт (начало прогона) или уже пройден
+  function setCreate(on) {
+    $('create').classList.toggle('off', !on);
+    $('url').textContent = on ? 'surveys.svodservice.ru/surveys/new' : 'surveys.svodservice.ru/surveys';
+    $('crumb').textContent = on ? 'Новый опрос' : 'Отзывы о сервисе';
   }
   const chips = (r) => `<ul class="chips"><li><span>Готовность рекомендовать</span><strong>${r.nps}</strong></li><li><span>Тариф</span><strong>${r.plan}</strong></li></ul>`;
   function rowNode(r, fresh) {
@@ -575,11 +723,20 @@
   }
   function reset() {
     stage.classList.add('instant');
-    total = 143; flagged = 5;
-    drawChart();
+    total = 0; flagged = 0;
+    drawChart(COUNTS.map(() => 0));
+    fillStats(false);
+    setStatus(false);
     $('rows').innerHTML = ''; $('cards').innerHTML = '';
     for (const r of OLD) { $('rows').append(rowNode(r)); $('cards').append(cardNode(r)); }
-    $('sLast').textContent = '03.11.2026, 14:27';
+    setCreate(true);
+    $('create').classList.remove('drafted');
+    renderHello();
+    $('crText').textContent = ''; $('crText').classList.remove('typing');
+    $('crInput').classList.remove('focus'); $('crSend').classList.remove('ready');
+    $('crPanel').classList.remove('on'); $('crQs').innerHTML = '';
+    $('crSave').textContent = 'Создать опрос';
+    $('modal').classList.remove('on');
     setSummaryButton('idle');
     $('sumBody').innerHTML = '<span>Нажмите «Сформировать ИИ-резюме», чтобы получить 3–5 главных выводов по результатам.</span>';
     renderIntro();
@@ -612,13 +769,100 @@
     last.classList.remove('tick'); $('sTotal').classList.remove('tick');
   }
 
+  async function type(node, text, id) {
+    node.classList.add('typing');
+    for (let i = 1; i <= text.length; i += 1) { node.textContent = text.slice(0, i); await wait(42, id); }
+    node.classList.remove('typing');
+  }
+
+  // Две недели сбора проматываются по дням: столбцы растут, счётчики догоняют
+  async function collect(id) {
+    for (let i = 0; i < COUNTS.length; i += 1) {
+      total += COUNTS[i];
+      flagged = Math.round((5 * total) / 143);
+      if (i === 0) fillStats(true);
+      setCol(i, COUNTS[i]);
+      $('sLast').textContent = `${DAYS[i]}.2026, ${TIMES[i]}`;
+      $('sTotal').classList.add('tick');
+      counters();
+      await wait(210, id);
+    }
+    $('sTotal').classList.remove('tick');
+  }
+
   async function play(id) {
     reset();
     await wait(700, id);
-    // 1. «Обзор»: ответы приходят без лимита, растут счётчики и сегодняшний столбец
-    for (const r of NEW) { await arrive(r, id); await wait(500, id); }
+    // 1. Создание: запрос своими словами → ИИ подбирает методики и составляет вопросы
+    cursor.classList.add('on');
+    const input = $('crInput');
+    await moveTo(input, id, 0.3, 0.5);
+    await click(input, id);
+    input.classList.add('focus');
+    await type($('crText'), PROMPT, id);
+    $('crSend').classList.add('ready');
+    await wait(200, id);
+    await moveTo($('crSend'), id);
+    await click($('crSend'), id);
+    $('crText').textContent = ''; $('crSend').classList.remove('ready'); input.classList.remove('focus');
+    // Курсор уходит в чат, иначе выезжающий черновик окажется прямо под ним
+    point(at(input, 0.45, -3));
+    const log = $('crLog');
+    log.innerHTML = ''; log.classList.add('chat');
+    log.append(el('div', 'msg user', `<div class="bubble">${PROMPT}</div>`));
+    await wait(350, id);
+    const thinking = el('div', 'msg loading', '<div class="bubble">Подбираю методики…</div>');
+    log.append(thinking);
+    await wait(1300, id);
+    thinking.remove();
+    log.append(el('div', 'msg', `<div class="bubble">${CREATE_REPLY}</div>`));
+    $('create').classList.add('drafted');
+    $('crPanel').classList.add('on');
+    await wait(450, id);
+    for (const [q, kind] of QUESTIONS) { $('crQs').append(el('li', '', `<span>${q}</span><em>${kind}</em>`)); await wait(180, id); }
+    await wait(500, id);
+    const save = $('crSave');
+    await moveTo(save, id);
+    await click(save, id);
+    save.innerHTML = '<span class="spin"></span>Создать опрос';
+    await wait(650, id);
+    setCreate(false);
+    await wait(900, id);
 
-    // 2. «Ответы»: свежие ответы сверху, ответ бота отмечен красной полосой
+    // 2. Публикация: черновик → «Опубликовать опрос» → ссылка для респондентов
+    const share = $('shareBtn');
+    await moveTo(share, id, 0.5, 0.6);
+    await click(share, id);
+    renderModal(false);
+    $('mask').classList.add('on'); $('modal').classList.add('on');
+    await wait(500, id);
+    const publish = $('mdPublish');
+    await moveTo(publish, id);
+    await click(publish, id);
+    publish.innerHTML = '<span class="spin"></span>Опубликовать опрос';
+    await wait(600, id);
+    setStatus(true);
+    renderModal(true);
+    await wait(600, id);
+    const copy = $('mdCopy');
+    await moveTo(copy, id);
+    await click(copy, id);
+    copy.innerHTML = `${ICON.check}Скопировано`;
+    $('mdStatus').textContent = 'Ссылка скопирована';
+    await wait(1000, id);
+    const close = $('mdClose');
+    await moveTo(close, id);
+    await click(close, id);
+    $('modal').classList.remove('on'); $('mask').classList.remove('on');
+    cursor.classList.remove('on');
+    await wait(500, id);
+
+    // 3. «Обзор»: ответы приходят без лимита — сначала две недели сбора, потом новые в реальном времени
+    await collect(id);
+    await wait(600, id);
+    for (const r of NEW) { await arrive(r, id); await wait(450, id); }
+
+    // 4. «Ответы»: свежие ответы сверху, ответ бота отмечен красной полосой
     cursor.classList.add('on');
     const tabs = $('tabs');
     const tResp = tabs.querySelector('[data-tab="responses"]');
@@ -630,11 +874,11 @@
     if (flaggedRow) {
       await moveTo(flaggedRow, id, compact ? 0.7 : 0.45, 0.5);
       flaggedRow.classList.add('hover');
-      await wait(1300, id);
+      await wait(1100, id);
       flaggedRow.classList.remove('hover');
     }
 
-    // 3. «Аналитика»: ИИ-резюме по ответам без замечаний
+    // 5. «Аналитика»: ИИ-резюме по ответам без замечаний
     const tAn = tabs.querySelector('[data-tab="analytics"]');
     await moveTo(tAn, id, 0.5, 0.7);
     await click(tAn, id);
@@ -650,7 +894,7 @@
     renderSummary();
     await wait(1900, id);
 
-    // 4. «Спросить ИИ»: вопрос из подсказок, ответ с фактами и цитатами
+    // 6. «Спросить ИИ»: вопрос из подсказок, ответ с фактами и цитатами
     const ask = $('askBtn');
     await moveTo(ask, id, 0.55, 0.6);
     await click(ask, id);
@@ -686,7 +930,13 @@
   // Для тех, кто отключил анимацию: финальный кадр без движения
   function finalFrame() {
     reset();
+    setCreate(false);
+    setStatus(true);
+    drawChart(COUNTS);
+    fillStats(true);
+    flagged = 5;
     for (const r of NEW) { total = r.n; if (r.flagged) flagged += 1; $('rows').prepend(rowNode(r)); $('cards').prepend(cardNode(r)); }
+    $('sLast').textContent = `03.11.2026, ${NEW[NEW.length - 1].at}`;
     counters();
     setToday(8);
     setTab('analytics');

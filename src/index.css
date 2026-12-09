@@ -584,7 +584,7 @@ input:focus-visible,
 .workspace-demo iframe {
   display: block;
   width: 100%;
-  aspect-ratio: 1200 / 760;
+  aspect-ratio: 1200 / 790;
   border: 0;
   background: transparent;
 }
@@ -1107,7 +1107,7 @@ input:focus-visible,
     padding-bottom: 64px;
   }
   .workspace-demo iframe {
-    aspect-ratio: 390 / 844;
+    aspect-ratio: 390 / 874;
   }
 
   .feature-grid {

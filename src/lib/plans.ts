@@ -23,6 +23,8 @@ export interface TeamOfferInfo {
   kind: string;
   title: string;
   price_kopecks: number;
+  price_year_kopecks?: number | null;
+  year_discount_percent?: number | null;
   tokens: number;
   seats: number;
   days: number | null;
@@ -51,6 +53,11 @@ export interface PlanCard {
   price: string;
   priceNote: string;
   items: string[];
+  features?: TeamFeature[];
+  monthlyEquivalent?: string;
+  annualPrice?: string;
+  annualDiscount?: number | null;
+  billingDays?: number | null;
   cta: string;
   href: string;
   featured: boolean;
@@ -58,9 +65,16 @@ export interface PlanCard {
 
 const REGISTER = 'https://surveys.svodservice.ru/auth?mode=register';
 
-const rub = (kopecks: number): number => Math.round(kopecks / 100);
+const rub = (kopecks: number): number => kopecks / 100;
 
 export const formatPrice = (kopecks: number): string => `${rub(kopecks).toLocaleString('ru-RU')} ₽`;
+
+function formatMonthlyEquivalent(annualKopecks: number): string {
+  const hundredRubles = 10_000;
+  const monthly = Math.round(annualKopecks / 12 / hundredRubles) * hundredRubles;
+  if (!monthly) return formatPrice(Math.round(annualKopecks / 12));
+  return monthly * 12 === annualKopecks ? formatPrice(monthly) : `≈ ${formatPrice(monthly)}`;
+}
 
 /** 1 кредит = 1 000 токенов, как в интерфейсе сервиса */
 const credits = (tokens: number): string => {
@@ -81,7 +95,7 @@ const credits = (tokens: number): string => {
 /** Подписи возможностей — те же, что на странице тарифов в сервисе */
 const FEATURE_LABELS: Record<string, string> = {
   csv_export: 'Выгрузка ответов в CSV',
-  crosstabs: 'Кросстабы: сравнение ответов по группам',
+  crosstabs: 'Сравнение ответов по группам',
   quality_filter: 'Фильтр некачественных ответов',
 };
 
@@ -93,11 +107,43 @@ const featureLines = (features: string[]): string[] => [
 ];
 
 const number = (value: number): string => value.toLocaleString('ru-RU');
+const seats = new Intl.PluralRules('ru');
+const seatLabel = (n: number) => {
+  const form = seats.select(n);
+  return form === 'one' ? 'место' : form === 'few' ? 'места' : 'мест';
+};
 
 /** Порядок карточек командной схемы: бесплатно, пакет, подписки */
 const TEAM_ORDER = ['pack', 'plus', 'pro'];
 
 const UNLIMITED = 'Безлимит опросов и ответов';
+
+interface TeamFeature {
+  kind: 'tokens' | 'seats' | 'surveys' | 'methods' | 'comparison' | 'csv';
+  label: string;
+}
+
+function teamFeatures(freeTokens: number, offer?: TeamOfferInfo): TeamFeature[] {
+  const features = offer?.features ?? [];
+  const pack = offer?.kind === 'pack';
+  const rows: TeamFeature[] = [
+    { kind: 'tokens', label: offer ? `${number(offer.tokens)} Токенов+ ${pack ? 'без срока' : 'в месяц'}` : `${number(freeTokens)} токенов в месяц` },
+  ];
+  const count = offer?.seats ?? 1;
+  if (count > 0) rows.push({ kind: 'seats', label: `${count} ${seatLabel(count)} в команде` });
+  rows.push(
+    { kind: 'surveys', label: 'Без лимита на опросы и ответы' },
+    { kind: 'methods', label: features.includes('all_methodologies') ? 'Все методики' : '5 базовых методик' },
+  );
+  const compare = features.includes('crosstabs');
+  const filter = features.includes('quality_filter');
+  if (compare || filter) rows.push({
+    kind: 'comparison',
+    label: compare && filter ? 'Сравнение групп и фильтр качества' : FEATURE_LABELS[compare ? 'crosstabs' : 'quality_filter'],
+  });
+  if (features.includes('csv_export')) rows.push({ kind: 'csv', label: 'Выгрузка в CSV' });
+  return rows;
+}
 
 const yearNote = (plan: PlanInfo): string => {
   const twelve = plan.price_month_kopecks * 12;
@@ -107,42 +153,45 @@ const yearNote = (plan: PlanInfo): string => {
 };
 
 /** Карточки тарифов из ответа сервиса */
-export function planCards(data: PlansResponse): PlanCard[] {
+export function planCards(data: PlansResponse, annual = false): PlanCard[] {
   // Командная схема (TEAM_BILLING_ENABLED): всё покупает команда — пакет, Plus, Pro
   if (data.team_billing_enabled && data.team_offers?.length) {
+    const freeFeatures = teamFeatures(data.team_free_tokens ?? 0);
     const offers = [...data.team_offers].sort((a, b) => TEAM_ORDER.indexOf(a.kind) - TEAM_ORDER.indexOf(b.kind));
     return [
       {
         key: 'free',
-        name: 'Бесплатно',
+        name: 'Starter',
         priceRub: 0,
         price: '0 ₽',
         priceNote: 'навсегда',
-        items: [
-          UNLIMITED,
-          `${number(data.team_free_tokens ?? 0)} токенов базовой модели каждый месяц`,
-          ...featureLines([]),
-        ],
+        features: freeFeatures,
+        items: freeFeatures.map(row => row.label),
         cta: 'Начать бесплатно',
         href: REGISTER,
         featured: false,
       },
-      ...offers.map((offer) => ({
-        key: offer.kind,
-        name: offer.title,
-        priceRub: rub(offer.price_kopecks),
-        price: formatPrice(offer.price_kopecks),
-        priceNote: offer.days ? 'в месяц' : 'за покупку',
-        items: [
-          UNLIMITED,
-          offer.days ? `${number(offer.tokens)} Токенов+ на месяц` : `${number(offer.tokens)} Токенов+ без срока`,
-          ...(offer.seats > 0 ? [`До ${offer.seats} мест с владельцем, читатели сверх лимита`] : []),
-          ...featureLines(offer.features ?? []),
-        ],
-        cta: offer.days ? 'Подключить команде' : `Купить за ${formatPrice(offer.price_kopecks)}`,
-        href: REGISTER,
-        featured: offer.kind === 'plus',
-      })),
+      ...offers.filter(offer => offer.available).map((offer) => {
+        const year = annual && offer.days && offer.price_year_kopecks;
+        const price = year || offer.price_kopecks;
+        const features = teamFeatures(0, offer);
+        return {
+          key: offer.kind,
+          name: offer.title,
+          priceRub: rub(price),
+          price: formatPrice(price),
+          billingDays: offer.days,
+          monthlyEquivalent: year ? formatMonthlyEquivalent(year) : undefined,
+          annualPrice: offer.price_year_kopecks ? formatPrice(offer.price_year_kopecks) : undefined,
+          annualDiscount: offer.year_discount_percent,
+          priceNote: year ? 'за год' : offer.days ? `за ${offer.days} дней` : 'разово',
+          features,
+          items: features.map(row => row.label),
+          cta: offer.days ? `Выбрать ${offer.title}` : 'Выбрать пакет',
+          href: 'https://surveys.svodservice.ru/plans',
+          featured: offer.kind === 'plus',
+        };
+      }),
     ];
   }
 

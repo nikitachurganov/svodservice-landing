@@ -5,6 +5,8 @@
 
 import { withAttribution } from './attribution';
 
+export type ReasoningEffort = 'low' | 'medium' | 'high';
+
 export type QuestionType =
   | 'single_choice'
   | 'multiple_choice'
@@ -47,6 +49,7 @@ export interface ChatMessage {
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 // ИИ подбирает методику и составляет анкету двумя вызовами модели, это до минуты-двух
 const GENERATE_TIMEOUT_MS = 150000;
+class DemoLimitError extends Error {}
 const SERVICE_URL = 'https://surveys.svodservice.ru';
 
 // Получение или создание анонимной сессии клиента
@@ -77,14 +80,13 @@ export function getContinueUrl(draft: SurveyDraft): string {
 /**
  * Запрос к реальному API бэкенда для генерации анкеты
  */
-export async function generateSurveyApi(prompt: string): Promise<SurveyDraft> {
+export async function generateSurveyApi(prompt: string, effort?: ReasoningEffort): Promise<SurveyDraft> {
   const sessionId = getOrCreateClientSessionId();
   const endpoint = `${API_BASE_URL}/public/demo/generate`;
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), GENERATE_TIMEOUT_MS);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), GENERATE_TIMEOUT_MS);
-
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -93,22 +95,24 @@ export async function generateSurveyApi(prompt: string): Promise<SurveyDraft> {
       },
       body: JSON.stringify({
         prompt: prompt.trim(),
+        reasoning_effort: import.meta.env.VITE_LEGACY_DEMO_API === 'true' ? undefined : effort,
         client_session_id: sessionId,
       }),
       signal: controller.signal,
     });
 
-    clearTimeout(timeoutId);
-
     if (response.ok) {
       const data = await response.json();
+      if (typeof data?.draft_id !== 'string' || !data.draft_id.trim() || !Array.isArray(data.questions) || !data.questions.length) {
+        throw new Error('Пустой результат демо');
+      }
       return { ...normalizeSurveyDraft(data, prompt), from_service: true };
     }
 
     if (response.status === 429) {
       const body = await response.json().catch(() => null);
-      throw new Error(
-        typeof body?.detail === 'string'
+      throw new DemoLimitError(
+        typeof body?.detail === 'string' && body.detail.trim()
           ? body.detail
           : 'Превышен лимит демо-генераций. Зарегистрируйтесь, чтобы продолжить в сервисе.'
       );
@@ -116,10 +120,12 @@ export async function generateSurveyApi(prompt: string): Promise<SurveyDraft> {
 
     console.warn(`API вернул статус ${response.status}. Используется резервный интеллектуальный пайплайн.`);
   } catch (err: any) {
-    if (err.message && err.message.includes('Превышен лимит')) {
+    if (err instanceof DemoLimitError) {
       throw err;
     }
     console.info('Запрос к бэкенду недоступен, подключаем локальный генератор по методологиям СВОД:', err.message);
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   // Интеллектуальный генератор-дублер (содержит 14-16 вопросов по каноническим методикам СВОД)

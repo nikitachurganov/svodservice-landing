@@ -1,23 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, Button, Spin, Alert, Tag } from 'antd';
+import React from 'react';
+import { Button, IconButton } from '../ds';
+import { X, ArrowRight } from 'lucide-react';
+import { Modal, Spin, Alert, Tag } from 'antd';
 import {
-  ArrowRightOutlined,
   LockOutlined,
   SafetyCertificateOutlined,
   CheckCircleFilled,
 } from '@ant-design/icons';
 import {
-  generateSurveyApi,
   getContinueUrl,
   type SurveyDraft,
   type SurveyQuestion,
 } from '../lib/surveyApi';
-import { GOALS, reachGoal } from '../lib/analytics';
+import { shownDemo, transition, type DemoEntry } from '../lib/analytics';
+import { AntDesignProvider } from './AntDesignProvider';
 
 interface AiDemoModalProps {
   isOpen: boolean;
-  initialPrompt: string;
+  survey?: SurveyDraft;
+  error?: string;
+  entry: DemoEntry;
   onClose: () => void;
+}
+
+export default function DemoDialog(props: AiDemoModalProps) {
+  const modal = <AiDemoModal {...props}/>;
+  return import.meta.env.VITE_LEGACY_DEMO_API === 'true'
+    ? <AntDesignProvider>{modal}</AntDesignProvider>
+    : modal;
 }
 
 // Questions shown in full; the next few are blurred behind the lock
@@ -72,43 +82,25 @@ const QuestionCard: React.FC<{ q: SurveyQuestion }> = ({ q }) => (
   </li>
 );
 
-export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, initialPrompt, onClose }) => {
-  const [survey, setSurvey] = useState<SurveyDraft | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Generate the survey every time the modal opens with a new prompt
-  useEffect(() => {
-    if (!isOpen || !initialPrompt.trim()) return;
-
-    let isMounted = true;
-    setLoading(true);
-    setError(null);
-    setSurvey(null);
-
-    generateSurveyApi(initialPrompt)
-      .then((data) => {
-        if (!isMounted) return;
-        reachGoal(GOALS.demoGenerated, { source: data.from_service ? 'service' : 'template' });
-        setSurvey(data);
-        setLoading(false);
-      })
-      .catch((err: Error) => {
-        if (!isMounted) return;
-        reachGoal(GOALS.demoError);
-        setLoading(false);
-        setError(err.message || 'Ошибка генерации. Попробуйте ещё раз.');
-      });
-
-    return () => {
-      isMounted = false;
+export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, survey, error, entry, onClose }) => {
+  React.useEffect(() => {
+    if (!isOpen || !survey?.from_service) return;
+    const visible = () => {
+      if (!document.hidden) shownDemo(survey.draft_id, entry);
     };
-  }, [isOpen, initialPrompt]);
-
+    const frame = requestAnimationFrame(visible);
+    document.addEventListener('visibilitychange', visible);
+    document.addEventListener('svod-analytics-ready', visible);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', visible);
+      document.removeEventListener('svod-analytics-ready', visible);
+    };
+  }, [isOpen, survey, entry]);
+  const loading = !survey && !error;
   const handleProceedToService = () => {
     if (!survey) return;
-    reachGoal(GOALS.demoContinue);
-    window.location.href = getContinueUrl(survey);
+    transition(survey.from_service ? 'demo_continue' : 'register', entry.position, getContinueUrl(survey));
   };
 
   const visible = survey ? survey.questions.slice(0, VISIBLE_COUNT) : [];
@@ -122,15 +114,14 @@ export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, initialPrompt,
       footer={
         survey && (
           <div className="survey-modal__foot">
-            <p>Черновик сохранится. В сервисе можно отредактировать вопросы и получить ссылку для ответов.</p>
+            <p>{survey.from_service ? 'После входа вы сможете отредактировать вопросы и получить ссылку на опрос.' : 'Сервис временно недоступен. Это пример по шаблону, он не сохранится.'}</p>
             <Button
               type="primary"
-              size="large"
               onClick={handleProceedToService}
-              icon={<ArrowRightOutlined />}
+              icon={<ArrowRight />}
               iconPlacement="end"
             >
-              Продолжить в сервисе
+              {survey.from_service ? 'Продолжить в сервисе' : 'Создать опрос в сервисе'}
             </Button>
           </div>
         )
@@ -140,7 +131,10 @@ export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, initialPrompt,
       wrapClassName="ym-hide-content"
       centered
       destroyOnHidden
-      title="Черновик опроса"
+      closable={false}
+      title={<div className="dialog-heading">{survey && !survey.from_service ? 'Пример по шаблону' : 'Черновик опроса'}
+        <IconButton variant="ghost" size="sm" aria-label="Закрыть" onClick={onClose}><X/></IconButton>
+      </div>}
       styles={{ body: { maxHeight: '72vh', overflowY: 'auto', paddingRight: 4 } }}
     >
       {loading && (
@@ -154,9 +148,9 @@ export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, initialPrompt,
         <Alert
           type="warning"
           showIcon
-          message={error}
+          title={error}
           action={
-            <Button size="small" type="primary" href="https://surveys.svodservice.ru/auth?mode=register">
+            <Button data-position={entry.position} size="small" type="primary" href="https://surveys.svodservice.ru/auth?mode=register">
               Перейти в сервис
             </Button>
           }
@@ -194,7 +188,7 @@ export const AiDemoModal: React.FC<AiDemoModalProps> = ({ isOpen, initialPrompt,
                   <LockOutlined />
                 </span>
                 <strong>+ ещё {hiddenCount} вопросов</strong>
-                <span>Полная анкета уже готова, переходи в сервис, чтобы посмотреть</span>
+                <span>{survey.from_service ? 'Полная анкета доступна в сервисе' : 'Создайте свою анкету в сервисе'}</span>
               </div>
             </div>
           )}

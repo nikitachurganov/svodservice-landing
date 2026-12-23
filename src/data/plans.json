@@ -1,4 +1,5 @@
 {
+  "refunds_enabled": false,
   "plans": [
     {
       "code": "start",
@@ -36,10 +37,10 @@
       ]
     }
   ],
-  "payments_enabled": false,
+  "payments_enabled": true,
   "pack": {
     "code": "pack",
-    "title": "Исследование",
+    "title": "Тест",
     "price_month_kopecks": 0,
     "price_year_kopecks": 0,
     "limits": {
@@ -68,6 +69,8 @@
       "kind": "plus",
       "title": "Plus",
       "price_kopecks": 49900,
+      "price_year_kopecks": 526944,
+      "year_discount_percent": 12,
       "tokens": 2000000,
       "seats": 3,
       "days": 30,
@@ -83,6 +86,8 @@
       "kind": "pro",
       "title": "Pro",
       "price_kopecks": 139900,
+      "price_year_kopecks": 1477344,
+      "year_discount_percent": 12,
       "tokens": 6000000,
       "seats": 10,
       "days": 30,
@@ -98,6 +103,8 @@
       "kind": "pack",
       "title": "Разовый пакет",
       "price_kopecks": 9900,
+      "price_year_kopecks": null,
+      "year_discount_percent": null,
       "tokens": 500000,
       "seats": 0,
       "days": null,

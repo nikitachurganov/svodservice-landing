@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="orange">
+      <stop stop-color="#ff5300"/>
+      <stop offset="1" stop-color="#fc8507"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#orange)" transform="translate(2014 1226)">
+    <circle r="2531.57"/>
+    <circle r="1446.61"/>
+    <circle r="1071.56"/>
+    <circle r="571.5"/>
+  </g>
+</svg>

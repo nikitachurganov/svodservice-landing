@@ -1,8 +1,12 @@
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ isPreview, isSsrBuild }) => ({
+  // Preview должен проверять существование HTML, как nginx после публикации.
+  appType: isPreview ? 'mpa' : 'spa',
+  plugins: [react({ jsxImportSource: '/src/typography' }), tailwindcss()],
+  build: { manifest: !isSsrBuild },
   // Пререндер (scripts/prerender.mjs): antd и прочее вшиваются в серверный бандл целиком
   ssr: {
     noExternal: true,
@@ -22,4 +26,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

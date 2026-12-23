@@ -1,0 +1,110 @@
+/**
+ * Brand palette + semantic design tokens.
+ *
+ * The sign-in form and survey home share these СВОД foundations. Semantic tokens
+ * are available to both the page and any overlays attached to the document.
+ */
+
+:root {
+  /* Page, panel and raised surfaces. */
+  --app-bg: var(--semantic-layers-page);
+  --app-surface: var(--surface-01-default);
+  --app-surface-elevated: var(--surface-01-default);
+  --app-field-hover-border: var(--app-border);
+  --app-field-focus-border: var(--primitive-icon-primary);
+  --app-scrollbar-thumb: var(--primitive-icon-disabled);
+  --app-scrollbar-hover: var(--primitive-icon-secondary);
+  --app-on-selected: var(--core-orange-extra-dark);
+  --app-font-display: var(--app-font-text);
+  --app-title-sm: var(--text-lg);
+  --app-title-md: var(--text-xl);
+  --app-title-lg: var(--text-2xl);
+
+  /* Controls, cards and containers */
+  --app-radius-xs: var(--radius-sm);
+  --app-radius-sm: var(--radius-md);
+  --app-radius-md: var(--radius-lg);
+  --app-radius-lg: var(--size-24);
+  --app-radius-xl: var(--size-24);
+  --app-control-xs: var(--size-24);
+  --app-control-sm: var(--control-sm-height);
+  --app-control-md: var(--control-md-height);
+  --app-control-lg: var(--control-lg-height);
+  --app-field-radius: var(--control-md-radius);
+  --app-field-height: var(--app-control-md);
+  --app-field-padding: var(--control-md-padding);
+
+  /* Elevation: only floating things get a shadow */
+  --app-shadow-key: color-mix(in srgb, var(--core-black-default) 30%, transparent);
+  --app-shadow-ambient: color-mix(in srgb, var(--core-black-default) 15%, transparent);
+  --app-elevation-1: 0 1px 2px var(--app-shadow-key), 0 1px 3px 1px var(--app-shadow-ambient);
+  --app-elevation-2: 0 1px 2px var(--app-shadow-key), 0 2px 6px 2px var(--app-shadow-ambient);
+  --app-elevation-3: 0 1px 3px var(--app-shadow-key), 0 4px 8px 3px var(--app-shadow-ambient);
+
+  --app-sidebar-width: var(--size-272);
+  --app-sidebar-collapsed-width: var(--size-72);
+  --app-header-height: var(--size-64);
+
+  --app-space-2: var(--space-4px);
+  --app-space-3: var(--space-8px);
+  --app-space-4: var(--space-12px);
+  --app-space-5: var(--space-16px);
+  --app-space-6: var(--space-24px);
+}
+
+:root,
+html[data-theme='light'] {
+  --app-neutral-ink: var(--primitive-text-always-dark);
+  --app-bg-hover: var(--surface-02-hover);
+  /* Tiles, filled controls and their hover states */
+  --app-surface-accent: var(--surface-02-default);
+  --app-surface-hover: var(--surface-01-hover);
+  --app-surface-pressed: var(--surface-01-pressed);
+  --app-surface-selected: var(--semantic-layers-brand-low);
+  --app-surface-selected-hover: var(--semantic-layers-brand-med);
+  --app-highlight: var(--semantic-layers-brand-low);
+  --app-input-bg: var(--app-surface-elevated);
+  --app-field-hover-bg: var(--surface-02-hover);
+  --app-action-hover: var(--primitive-background-brand-hover);
+  --app-action-pressed: var(--primitive-background-brand-pressed);
+  --app-contrast-action: var(--primitive-background-contrast);
+  --app-contrast-action-hover: var(--primitive-background-contrast-hover);
+  --app-contrast-action-pressed: var(--primitive-background-contrast-pressed);
+  --app-contrast-action-text: var(--primitive-text-always-white);
+  --app-pill-bg: var(--surface-02-default);
+  --app-pill-bg-focus: var(--app-surface);
+
+  --app-border-strong: var(--primitive-border-strong);
+
+  --app-text-helper: var(--app-text-secondary);
+  --app-text-error: var(--primitive-text-error);
+  --app-text-on-brand: var(--primitive-text-on-brand);
+
+  --app-primary: var(--primitive-background-brand);
+  --app-link: var(--semantic-text-link);
+  --app-link-hover: var(--semantic-text-link-hover);
+  --app-focus: var(--button-focus-ring);
+  /* Selected navigation and controls */
+  --app-menu-active-bg: var(--app-surface-selected);
+  --app-menu-active-text: var(--app-on-selected);
+
+  --app-success: var(--primitive-text-success);
+  --app-warning: var(--primitive-text-warning);
+  --app-info: var(--primitive-text-info);
+  --app-sidebar-org-link: var(--app-link);
+  --app-sidebar-org-link-hover: var(--app-link-hover);
+  --app-error: var(--primitive-text-error);
+  --app-overlay: var(--semantic-text-always-dark-secondary);
+  --app-shadow: color-mix(in srgb, var(--core-black-extra) 16%, transparent);
+
+  --app-menu-radius: var(--app-radius-md);
+  --app-menu-shadow: var(--app-elevation-2);
+}
+
+/* ── Dark ──────────────────────────────────────────────────────────────── */
+html[data-theme='dark'] {
+  --app-on-selected: var(--core-orange-extra-light);
+  --app-neutral-ink: var(--core-white-default);
+
+  --app-menu-shadow: 0 1px 2px color-mix(in srgb, var(--core-black-default) 50%, transparent), 0 2px 6px 2px color-mix(in srgb, var(--core-black-default) 35%, transparent);
+}

@@ -17,19 +17,15 @@ export const WorkspaceDemo: React.FC = () => {
   }, []);
 
   return (
-    <section id="demo" className="demo-section">
-      <div className="container">
-        <div className="workspace-demo">
-          <iframe
-            ref={frameRef}
-            src={DEMO_SRC}
-            title="СВОД за работой: сбор ответов, проверка качества и ИИ-аналитик"
-            loading="lazy"
-            scrolling="no"
-            style={height ? { height } : undefined}
-          />
-        </div>
-      </div>
-    </section>
+    <div className="workspace-demo">
+      <iframe
+        ref={frameRef}
+        src={DEMO_SRC}
+        title="СВОД за работой: сбор ответов, проверка качества и ИИ-аналитик"
+        loading="lazy"
+        scrolling="no"
+        style={height ? { height } : undefined}
+      />
+    </div>
   );
 };
